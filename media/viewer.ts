@@ -4,6 +4,7 @@ import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist/legacy
 
 interface ViewState {
   hash?: string; // PDF.js location, e.g. "page=3&zoom=auto,-13,792"
+  invert?: boolean;
 }
 declare function acquireVsCodeApi(): {
   postMessage(message: unknown): void;
@@ -22,6 +23,8 @@ const pageInput = $<HTMLInputElement>("page");
 const pageCount = $<HTMLSpanElement>("pageCount");
 const findInput = $<HTMLInputElement>("find");
 const findResult = $<HTMLSpanElement>("findResult");
+const status = $<HTMLSpanElement>("status");
+const invertButton = $<HTMLButtonElement>("invert");
 
 // Workers can't load scripts from VS Code's resource URLs (the request stalls), so each worker is
 // built from its fetched source. The parser worker is shared by every load, so reloads skip startup.
@@ -43,7 +46,12 @@ linkService.setViewer(viewer);
 
 let pdf: PDFDocumentProxy | null = null;
 let task: PDFDocumentLoadingTask | null = null;
-let restoreHash = vscode.getState()?.hash;
+const state: ViewState = vscode.getState() ?? {};
+let restoreHash = state.hash; // where to put the view once the next document's pages exist
+let currentHash: string | undefined;
+let password: string | undefined; // remembered so reloads of a protected file don't ask again
+let loadId = 0;
+let announceRender = false;
 
 // ---- Document loading ----
 
@@ -55,12 +63,14 @@ function showMessage(text: string) {
 let answerPassword: ((value: string | undefined) => void) | null = null;
 
 async function open(data: Uint8Array) {
+  const id = ++loadId;
   let passwordCancelled = false;
   try {
     pdfjsLib.GlobalWorkerOptions.workerPort ??= await parserWorker;
     if (rendererPorts.length < (task ? 2 : 1)) rendererPorts.push(await blobWorker("pdf.renderer.min.mjs"));
     const nextTask = pdfjsLib.getDocument({
       data,
+      password,
       useWorkerFetch: false, // workers can't fetch our resource URLs either; the main thread does it.
       cMapUrl: `${base}cmaps/`,
       standardFontDataUrl: `${base}standard_fonts/`,
@@ -72,32 +82,46 @@ async function open(data: Uint8Array) {
     });
     nextTask.onPassword = (update: (password: string) => void, reason: number) => {
       answerPassword = (value) => {
-        if (value !== undefined) return update(value);
+        if (value !== undefined) return update((password = value));
         passwordCancelled = true;
         void nextTask.destroy();
       };
       vscode.postMessage({ type: "password", retry: reason === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD });
     };
     const next = await nextTask.promise;
+    if (id !== loadId) return void nextTask.destroy(); // a newer version of the file arrived meanwhile
     const oldTask = task;
+    if (pdf) restoreHash = currentHash; // reload: keep the reader's place
     task = nextTask;
     pdf = next;
     message.hidden = true;
+    status.textContent = "";
+    announceRender = true;
     viewer.setDocument(next);
     linkService.setDocument(next);
     await oldTask?.destroy();
   } catch (err) {
+    if (id !== loadId) return;
+    vscode.postMessage({ type: "error", message: String(err) });
+    if (pdf) {
+      // Usually the file was read mid-write (LaTeX, Typst); the next change event brings the full file.
+      status.textContent = "Showing the last version that opened";
+      status.title = (err as Error).message;
+      return;
+    }
     showMessage(
       passwordCancelled ? "This PDF needs a password. Reopen it to try again." : `Could not open this PDF: ${(err as Error).message}`,
     );
-    vscode.postMessage({ type: "error", message: String(err) });
   }
 }
 
 window.addEventListener("message", (e: MessageEvent) => {
   const msg = e.data;
   if (msg.type === "load") void open(msg.data);
-  else if (msg.type === "loadError") showMessage(`Could not read this file: ${msg.message}`);
+  else if (msg.type === "loadError") {
+    if (pdf) status.textContent = "Showing the last version that opened";
+    else showMessage(`Could not read this file: ${msg.message}`);
+  }
   else if (msg.type === "password") answerPassword?.(msg.value);
 });
 
@@ -113,17 +137,37 @@ eventBus.on("pagesinit", () => {
   if (restoreHash) linkService.setHash(restoreHash);
   else viewer.currentScaleValue = "auto";
   restoreHash = undefined;
+  if (findInput.value) find(""); // keep search results across reloads
 });
-eventBus.on("pagerendered", () => vscode.postMessage({ type: "rendered", pages: pdf?.numPages ?? 0 }), {
-  once: true,
+eventBus.on("pagerendered", () => {
+  if (!announceRender) return;
+  announceRender = false;
+  vscode.postMessage({ type: "rendered", pages: pdf?.numPages ?? 0 });
 });
 
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
+function saveState() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => vscode.setState(state), 250);
+}
 eventBus.on("updateviewarea", ({ location }: { location?: { pdfOpenParams: string } }) => {
   if (!location) return;
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => vscode.setState({ hash: location.pdfOpenParams.slice(1) }), 250);
+  state.hash = currentHash = location.pdfOpenParams.slice(1);
+  saveState();
 });
+
+// ---- Invert colors: a cheap GPU filter for reading in dark themes ----
+
+function applyInvert() {
+  document.body.classList.toggle("inverted", !!state.invert);
+  invertButton.setAttribute("aria-pressed", String(!!state.invert));
+}
+invertButton.addEventListener("click", () => {
+  state.invert = !state.invert;
+  applyInvert();
+  saveState();
+});
+applyInvert();
 
 // ---- Toolbar: zoom and page ----
 

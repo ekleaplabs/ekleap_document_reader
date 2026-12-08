@@ -102,6 +102,25 @@ body {
   outline: none;
 }
 
+#toolbar .spacer {
+  flex: 1;
+}
+
+#toolbar button[aria-pressed="true"] {
+  background: var(--vscode-inputOption-activeBackground);
+  outline: 1px solid var(--vscode-inputOption-activeBorder, transparent);
+}
+
+#status {
+  color: var(--vscode-editorWarning-foreground);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.inverted .pdfViewer .page canvas {
+  filter: invert(1) hue-rotate(180deg);
+}
+
 #message {
   position: absolute;
   inset: 40% 10% auto;

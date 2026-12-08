@@ -29,8 +29,12 @@ class PdfProvider implements vscode.CustomReadonlyEditorProvider {
     webview.options = { enableScripts: true, localResourceRoots: [root] };
     webview.html = html(webview, root);
 
-    const send = async () => {
+    let version = ""; // mtime:size of the last bytes sent, to skip duplicate change events
+    const send = async (onlyIfChanged = false) => {
       try {
+        const { mtime, size } = await vscode.workspace.fs.stat(document.uri);
+        if (onlyIfChanged && `${mtime}:${size}` === version) return;
+        version = `${mtime}:${size}`;
         const file = await vscode.workspace.fs.readFile(document.uri);
         // readFile may return a Node Buffer; only a plain Uint8Array crosses to the webview as binary.
         const data = new Uint8Array(file.buffer, file.byteOffset, file.byteLength);
@@ -58,7 +62,26 @@ class PdfProvider implements vscode.CustomReadonlyEditorProvider {
         }
       }
     });
-    panel.onDidDispose(() => sub.dispose());
+
+    // Reload when the file changes on disk (LaTeX, Typst, generated reports). The folder is watched
+    // and events filtered, because file names may contain glob characters such as [ or {.
+    const watcher = vscode.workspace.createFileSystemWatcher(
+      new vscode.RelativePattern(vscode.Uri.joinPath(document.uri, ".."), "*"),
+    );
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onChange = (uri: vscode.Uri) => {
+      if (uri.toString() !== document.uri.toString()) return;
+      clearTimeout(timer);
+      // Hidden webviews are discarded; they read the file afresh ("ready") when shown again.
+      timer = setTimeout(() => panel.visible && void send(true), 300);
+    };
+    const watchSubs = [watcher, watcher.onDidChange(onChange), watcher.onDidCreate(onChange)];
+
+    panel.onDidDispose(() => {
+      clearTimeout(timer);
+      sub.dispose();
+      watchSubs.forEach((d) => d.dispose());
+    });
   }
 }
 
@@ -127,6 +150,9 @@ function html(webview: vscode.Webview, root: vscode.Uri): string {
   <span id="findResult" aria-live="polite"></span>
   <button id="findPrev" title="Previous match (Shift+Enter)" aria-label="Previous match">&uarr;</button>
   <button id="findNext" title="Next match (Enter)" aria-label="Next match">&darr;</button>
+  <span class="spacer"></span>
+  <span id="status" role="status"></span>
+  <button id="invert" title="Invert colors for dark themes" aria-label="Invert colors" aria-pressed="false">&#9680;</button>
 </div>
 <div id="viewerContainer" tabindex="0"><div id="viewer" class="pdfViewer"></div></div>
 <div id="message" role="alert" hidden></div>

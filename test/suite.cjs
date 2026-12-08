@@ -53,6 +53,31 @@ exports.run = async function run() {
       await vscode.commands.executeCommand("workbench.action.closeQuickOpen");
       await failed;
     },
+    "reloads when the file changes, and survives a half-written file": async () => {
+      const fs = require("node:fs");
+      const target = fixture("reload.pdf").fsPath;
+      fs.copyFileSync(fixture("fixture.pdf").fsPath, target);
+      try {
+        let rendered = waitFor("reload.pdf", (m) => m.type === "rendered");
+        await vscode.commands.executeCommand("vscode.openWith", fixture("reload.pdf"), "ekleap.pdfReader");
+        assert.equal((await rendered).pages, 150);
+
+        rendered = waitFor("reload.pdf", (m) => m.type === "rendered");
+        fs.copyFileSync(fixture("large.pdf").fsPath, target);
+        assert.equal((await rendered).pages, 2000);
+
+        const failed = waitFor("reload.pdf", (m) => m.type === "error");
+        const half = fs.readFileSync(fixture("fixture.pdf").fsPath);
+        fs.writeFileSync(target, half.subarray(0, half.length / 2));
+        await failed;
+
+        rendered = waitFor("reload.pdf", (m) => m.type === "rendered");
+        fs.copyFileSync(fixture("fixture.pdf").fsPath, target);
+        assert.equal((await rendered).pages, 150);
+      } finally {
+        fs.rmSync(target, { force: true });
+      }
+    },
     "no Content-Security-Policy violations (nothing tried to reach the network)": async () => {
       assert.deepEqual(violations, []);
     },
