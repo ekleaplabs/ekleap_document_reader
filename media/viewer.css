@@ -1,0 +1,26 @@
+@import "pdfjs-dist/legacy/web/pdf_viewer.css";
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--vscode-editor-background);
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+}
+
+#viewerContainer {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+}
+
+#message {
+  position: absolute;
+  inset: 40% 10% auto;
+  text-align: center;
+  color: var(--vscode-errorForeground);
+}

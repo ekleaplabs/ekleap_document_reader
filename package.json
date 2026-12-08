@@ -1,0 +1,63 @@
+{
+  "name": "ekleap-pdf-reader",
+  "displayName": "ekleap PDF Reader",
+  "description": "Fast, secure, offline PDF viewer. PDF scripts and network access are blocked.",
+  "version": "0.1.0",
+  "publisher": "ekleap",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "pdf",
+    "viewer",
+    "reader",
+    "latex",
+    "typst"
+  ],
+  "main": "./dist/extension.js",
+  "extensionKind": [
+    "ui",
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "ekleap.pdfReader",
+        "displayName": "ekleap PDF Reader",
+        "selector": [
+          {
+            "filenamePattern": "*.pdf"
+          }
+        ],
+        "priority": "default"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit -p .",
+    "fixtures": "node test/make-fixtures.mjs",
+    "test": "node esbuild.mjs && node test/run.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/vscode": "~1.95.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "pdfjs-dist": "~6.5.438",
+    "typescript": "^7.0.2"
+  }
+}
