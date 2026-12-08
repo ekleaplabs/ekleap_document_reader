@@ -1,5 +1,9 @@
 @import "pdfjs-dist/legacy/web/pdf_viewer.css";
 
+:root {
+  --toolbar-height: 32px;
+}
+
 html,
 body {
   height: 100%;
@@ -12,10 +16,90 @@ body {
   font-size: var(--vscode-font-size);
 }
 
+#toolbar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--toolbar-height);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background));
+  border-bottom: 1px solid var(--vscode-panel-border, transparent);
+  z-index: 10;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#toolbar button,
+#toolbar select,
+#toolbar input {
+  height: 24px;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 2px;
+}
+
+#toolbar button {
+  min-width: 26px;
+  color: var(--vscode-foreground);
+  background: transparent;
+  border-color: transparent;
+  cursor: pointer;
+}
+
+#toolbar button:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+#toolbar select {
+  background: var(--vscode-dropdown-background);
+  color: var(--vscode-dropdown-foreground);
+  border-color: var(--vscode-dropdown-border, transparent);
+}
+
+#toolbar :focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+#page {
+  width: 56px;
+  text-align: right;
+}
+
+#find {
+  width: 160px;
+  min-width: 80px;
+  flex-shrink: 1;
+}
+
+#find::placeholder {
+  color: var(--vscode-input-placeholderForeground);
+}
+
+#pageCount,
+#findResult {
+  color: var(--vscode-descriptionForeground);
+}
+
+.sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--vscode-panel-border, currentColor);
+  opacity: 0.6;
+}
+
 #viewerContainer {
   position: absolute;
-  inset: 0;
+  inset: var(--toolbar-height) 0 0;
   overflow: auto;
+  outline: none;
 }
 
 #message {

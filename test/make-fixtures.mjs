@@ -108,4 +108,12 @@ function writePdf(file, pageCount) {
 writePdf("fixture.pdf", 150);
 writePdf("large.pdf", 2000);
 writeFileSync(join(dir, "broken.pdf"), "%PDF-1.7\nthis is not a real pdf\n");
+try {
+  // Optional: needs macOS Swift + PDFKit. The password test is skipped without it.
+  execFileSync("swift", [new URL("encrypt.swift", import.meta.url).pathname, join(dir, "fixture.pdf"), join(dir, "encrypted.pdf")], {
+    stdio: "ignore",
+  });
+} catch {
+  rmSync(join(dir, "encrypted.pdf"), { force: true });
+}
 console.log(`fixtures written to ${dir}`);

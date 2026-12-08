@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { isSafeExternalUrl } from "./links";
 
 export const VIEW_TYPE = "ekleap.pdfReader";
 
@@ -7,7 +8,9 @@ export type ViewerMessage =
   | { type: "ready" }
   | { type: "rendered"; pages: number }
   | { type: "error"; message: string }
-  | { type: "cspViolation"; directive: string; blockedURI: string };
+  | { type: "cspViolation"; directive: string; blockedURI: string }
+  | { type: "openLink"; url: string }
+  | { type: "password"; retry: boolean };
 
 class PdfProvider implements vscode.CustomReadonlyEditorProvider {
   /** Every webview message, exported so the smoke test can watch the real viewer. */
@@ -37,13 +40,42 @@ class PdfProvider implements vscode.CustomReadonlyEditorProvider {
       }
     };
 
-    const sub = webview.onDidReceiveMessage((message: ViewerMessage) => {
+    const sub = webview.onDidReceiveMessage(async (message: ViewerMessage) => {
       this.messages.fire({ uri: document.uri, message });
-      // The webview is rebuilt each time its tab becomes visible again, and says "ready" each time.
-      if (message.type === "ready") void send();
+      switch (message.type) {
+        case "ready": // sent again each time the tab becomes visible and the webview is rebuilt
+          return send();
+        case "openLink":
+          return openLink(message.url);
+        case "password": {
+          const value = await vscode.window.showInputBox({
+            password: true,
+            ignoreFocusOut: true,
+            title: vscode.workspace.asRelativePath(document.uri),
+            prompt: message.retry ? "Incorrect password. Try again." : "This PDF is password protected.",
+          });
+          return webview.postMessage({ type: "password", value });
+        }
+      }
     });
     panel.onDidDispose(() => sub.dispose());
   }
+}
+
+/** The webview reads untrusted PDFs, so the decision to open a link is made here, after checking it. */
+async function openLink(url: unknown) {
+  if (!isSafeExternalUrl(url)) {
+    void vscode.window.showWarningMessage(`Blocked a link from this PDF: ${String(url).slice(0, 200)}`);
+    return;
+  }
+  const choice = await vscode.window.showInformationMessage(
+    "Open this link from the PDF?",
+    { modal: true, detail: url },
+    "Open",
+    "Copy Link",
+  );
+  if (choice === "Open") await vscode.env.openExternal(vscode.Uri.parse(url, true));
+  else if (choice === "Copy Link") await vscode.env.clipboard.writeText(url);
 }
 
 function html(webview: vscode.Webview, root: vscode.Uri): string {
@@ -52,9 +84,9 @@ function html(webview: vscode.Webview, root: vscode.Uri): string {
   const asset = (path: string) => webview.asWebviewUri(vscode.Uri.joinPath(root, path)).toString();
   const csp = [
     "default-src 'none'",
-    // src is needed for the PDF.js workers' module imports; 'wasm-unsafe-eval' allows only wasm, not eval().
+    // 'wasm-unsafe-eval' allows compiling the wasm image decoders only, not eval().
     `script-src 'nonce-${nonce}' ${src} 'wasm-unsafe-eval'`,
-    `worker-src ${src} blob:`,
+    `worker-src blob:`,
     `connect-src ${src}`,
     `img-src ${src} data: blob:`,
     `style-src ${src} 'unsafe-inline'`,
@@ -70,8 +102,34 @@ function html(webview: vscode.Webview, root: vscode.Uri): string {
 <link rel="stylesheet" href="${asset("viewer.css")}">
 </head>
 <body>
-<div id="viewerContainer"><div id="viewer" class="pdfViewer"></div></div>
-<div id="message" hidden></div>
+<div id="toolbar" role="toolbar" aria-label="PDF controls">
+  <button id="zoomOut" title="Zoom out (Ctrl+scroll)" aria-label="Zoom out">&minus;</button>
+  <select id="scale" title="Zoom" aria-label="Zoom">
+    <option value="auto">Automatic</option>
+    <option value="page-width">Fit width</option>
+    <option value="page-fit">Fit page</option>
+    <option value="0.5">50%</option>
+    <option value="0.75">75%</option>
+    <option value="1">100%</option>
+    <option value="1.25">125%</option>
+    <option value="1.5">150%</option>
+    <option value="2">200%</option>
+    <option value="3">300%</option>
+    <option value="4">400%</option>
+    <option id="customScale" value="custom" hidden disabled></option>
+  </select>
+  <button id="zoomIn" title="Zoom in (Ctrl+scroll)" aria-label="Zoom in">+</button>
+  <span class="sep"></span>
+  <input id="page" type="number" min="1" value="1" title="Page" aria-label="Page number">
+  <span id="pageCount">of 0</span>
+  <span class="sep"></span>
+  <input id="find" type="search" placeholder="Find" title="Find (Ctrl+F / Cmd+F)" aria-label="Find in document">
+  <span id="findResult" aria-live="polite"></span>
+  <button id="findPrev" title="Previous match (Shift+Enter)" aria-label="Previous match">&uarr;</button>
+  <button id="findNext" title="Next match (Enter)" aria-label="Next match">&darr;</button>
+</div>
+<div id="viewerContainer" tabindex="0"><div id="viewer" class="pdfViewer"></div></div>
+<div id="message" role="alert" hidden></div>
 <script type="module" nonce="${nonce}" src="${asset("viewer.js")}" data-pdfjs="${asset("pdfjs/")}"></script>
 </body>
 </html>`;

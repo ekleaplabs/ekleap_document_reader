@@ -43,6 +43,16 @@ exports.run = async function run() {
       await vscode.commands.executeCommand("vscode.openWith", fixture("broken.pdf"), "ekleap.pdfReader");
       assert.match((await failed).message, /Invalid PDF structure/);
     },
+    "asks for a password, and handles a cancelled prompt": async () => {
+      if (!require("node:fs").existsSync(fixture("encrypted.pdf").fsPath)) return console.log("    (skipped: no encrypted.pdf)");
+      const asked = waitFor("encrypted.pdf", (m) => m.type === "password");
+      await vscode.commands.executeCommand("vscode.openWith", fixture("encrypted.pdf"), "ekleap.pdfReader");
+      assert.equal((await asked).retry, false);
+      const failed = waitFor("encrypted.pdf", (m) => m.type === "error");
+      await new Promise((r) => setTimeout(r, 500)); // let the input box open
+      await vscode.commands.executeCommand("workbench.action.closeQuickOpen");
+      await failed;
+    },
     "no Content-Security-Policy violations (nothing tried to reach the network)": async () => {
       assert.deepEqual(violations, []);
     },
