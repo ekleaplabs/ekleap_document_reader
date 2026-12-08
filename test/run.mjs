@@ -13,7 +13,8 @@ await import("./make-fixtures.mjs");
 try {
   await runTests({
     vscodeExecutablePath,
-    extensionDevelopmentPath: root,
+    // EXTENSION_PATH lets the same tests run against an unpacked .vsix.
+    extensionDevelopmentPath: process.env.EXTENSION_PATH || root,
     extensionTestsPath: join(root, "test/suite.cjs"),
     launchArgs: [
       join(root, "test/fixtures"),

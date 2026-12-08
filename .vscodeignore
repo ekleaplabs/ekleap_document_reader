@@ -1,0 +1,10 @@
+# Ship only the built extension and its documents. Everything else (sources, tests, fixtures,
+# node_modules, configs) is left out; dist/ already contains every runtime file, including the
+# PDF.js workers, CMaps, fonts and wasm decoders.
+**
+!dist/**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!THIRD_PARTY_NOTICES.md
