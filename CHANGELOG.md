@@ -8,7 +8,7 @@
   task lists, footnotes, image captions and zoom
 - Setting `ekleapLabs.markdownPreview.style` to choose the website look, GitHub's look or the plain preview
 - Extension icon
-- Released under the MIT license
+- Released under the MIT license, with source install steps, a contributing guide, a security policy and CI
 
 ## 0.1.0
 
