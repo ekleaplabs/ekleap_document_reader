@@ -23,7 +23,7 @@ try {
       "--skip-welcome",
       "--skip-release-notes",
       "--user-data-dir",
-      mkdtempSync(join(tmpdir(), "ekleap-pdf-test-")),
+      mkdtempSync(join(tmpdir(), "ekleap-labs-pdf-test-")),
     ],
   });
 } catch {

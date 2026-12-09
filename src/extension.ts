@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { isSafeExternalUrl } from "./links";
 
-export const VIEW_TYPE = "ekleap.pdfReader";
+export const VIEW_TYPE = "ekleapLabs.pdfReader";
 
 /** Messages the webview sends to the extension. */
 export type ViewerMessage =

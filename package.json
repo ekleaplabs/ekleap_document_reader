@@ -1,9 +1,9 @@
 {
-  "name": "ekleap-pdf-reader",
-  "displayName": "ekleap PDF Reader",
+  "name": "pdf-reader",
+  "displayName": "ekleap labs PDF Reader",
   "description": "Fast, secure, offline PDF viewer. PDF scripts and network access are blocked.",
   "version": "0.1.0",
-  "publisher": "ekleap",
+  "publisher": "ekleap-labs",
   "license": "UNLICENSED",
   "private": true,
   "engines": {
@@ -33,8 +33,8 @@
   "contributes": {
     "customEditors": [
       {
-        "viewType": "ekleap.pdfReader",
-        "displayName": "ekleap PDF Reader",
+        "viewType": "ekleapLabs.pdfReader",
+        "displayName": "ekleap labs PDF Reader",
         "selector": [
           {
             "filenamePattern": "*.pdf"

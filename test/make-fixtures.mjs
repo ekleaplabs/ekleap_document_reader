@@ -27,7 +27,7 @@ function jp2Image() {
       bmp[o + 1] = 40;
       bmp[o + 2] = 255 - y * 4;
     }
-  const tmp = join(tmpdir(), `ekleap-fixture-${process.pid}`);
+  const tmp = join(tmpdir(), `ekleap-labs-fixture-${process.pid}`);
   mkdirSync(tmp, { recursive: true });
   writeFileSync(join(tmp, "img.bmp"), bmp);
   execFileSync("sips", ["-s", "format", "jp2", join(tmp, "img.bmp"), "--out", join(tmp, "img.jp2")], { stdio: "ignore" });
@@ -61,7 +61,7 @@ function writePdf(file, pageCount) {
     let content = text(72, 750, 12, `Page ${i + 1} of ${pageCount}`);
     let annots = "";
     if (i === 0) {
-      content += text(72, 700, 24, "ekleap PDF Reader fixture");
+      content += text(72, 700, 24, "ekleap labs PDF Reader fixture");
       content += text(72, 660, 14, "External link: https://example.com/");
       content += text(72, 630, 14, "Internal link: go to page 3");
       content += text(72, 600, 14, "Blocked link: javascript:alert(1)");

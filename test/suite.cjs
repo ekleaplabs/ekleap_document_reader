@@ -6,7 +6,7 @@ const path = require("node:path");
 const fixture = (name) => vscode.Uri.file(path.join(__dirname, "fixtures", name));
 
 exports.run = async function run() {
-  const api = await vscode.extensions.getExtension("ekleap.ekleap-pdf-reader").activate();
+  const api = await vscode.extensions.getExtension("ekleap-labs.pdf-reader").activate();
   const violations = [];
   api.messages(({ message }) => message.type === "cspViolation" && violations.push(message));
 
@@ -34,19 +34,19 @@ exports.run = async function run() {
     "opens a 2000-page file quickly": async () => {
       const start = Date.now();
       const rendered = waitFor("large.pdf", (m) => m.type === "rendered");
-      await vscode.commands.executeCommand("vscode.openWith", fixture("large.pdf"), "ekleap.pdfReader");
+      await vscode.commands.executeCommand("vscode.openWith", fixture("large.pdf"), "ekleapLabs.pdfReader");
       assert.equal((await rendered).pages, 2000);
       console.log(`    first page of 2000 drawn in ${Date.now() - start} ms`);
     },
     "shows an error for a corrupt file": async () => {
       const failed = waitFor("broken.pdf", (m) => m.type === "error");
-      await vscode.commands.executeCommand("vscode.openWith", fixture("broken.pdf"), "ekleap.pdfReader");
+      await vscode.commands.executeCommand("vscode.openWith", fixture("broken.pdf"), "ekleapLabs.pdfReader");
       assert.match((await failed).message, /Invalid PDF structure/);
     },
     "asks for a password, and handles a cancelled prompt": async () => {
       if (!require("node:fs").existsSync(fixture("encrypted.pdf").fsPath)) return console.log("    (skipped: no encrypted.pdf)");
       const asked = waitFor("encrypted.pdf", (m) => m.type === "password");
-      await vscode.commands.executeCommand("vscode.openWith", fixture("encrypted.pdf"), "ekleap.pdfReader");
+      await vscode.commands.executeCommand("vscode.openWith", fixture("encrypted.pdf"), "ekleapLabs.pdfReader");
       assert.equal((await asked).retry, false);
       const failed = waitFor("encrypted.pdf", (m) => m.type === "error");
       await new Promise((r) => setTimeout(r, 500)); // let the input box open
@@ -59,7 +59,7 @@ exports.run = async function run() {
       fs.copyFileSync(fixture("fixture.pdf").fsPath, target);
       try {
         let rendered = waitFor("reload.pdf", (m) => m.type === "rendered");
-        await vscode.commands.executeCommand("vscode.openWith", fixture("reload.pdf"), "ekleap.pdfReader");
+        await vscode.commands.executeCommand("vscode.openWith", fixture("reload.pdf"), "ekleapLabs.pdfReader");
         assert.equal((await rendered).pages, 150);
 
         rendered = waitFor("reload.pdf", (m) => m.type === "rendered");
