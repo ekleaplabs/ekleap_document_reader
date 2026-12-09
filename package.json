@@ -54,6 +54,36 @@
         "priority": "default"
       }
     ],
+    "commands": [
+      {
+        "command": "ekleapLabs.previewMarkdown",
+        "title": "Preview with ekleap Reader",
+        "category": "ekleap labs",
+        "icon": "$(book)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "ekleapLabs.previewMarkdown",
+          "when": "editorLangId == markdown && config.ekleapLabs.markdownPreview.style != off",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "ekleapLabs.previewMarkdown",
+          "when": "resourceLangId == markdown && config.ekleapLabs.markdownPreview.style != off",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "ekleapLabs.previewMarkdown",
+          "when": "editorLangId == markdown && config.ekleapLabs.markdownPreview.style != off"
+        }
+      ]
+    },
     "markdown.previewStyles": [
       "./dist/markdown-preview.css"
     ],

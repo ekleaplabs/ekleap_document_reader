@@ -93,6 +93,17 @@ exports.run = async function run() {
         assert.ok(html.includes(part), `render is missing ${part}`);
       await vscode.commands.executeCommand("markdown.showPreview", fixture("sample.md"));
     },
+    "Preview with ekleap Reader opens the preview beside the file": async () => {
+      await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+      await vscode.commands.executeCommand("ekleapLabs.previewMarkdown", fixture("sample.md"));
+      const previews = () =>
+        vscode.window.tabGroups.all
+          .flatMap((group) => group.tabs)
+          .filter((tab) => tab.input instanceof vscode.TabInputWebview && tab.input.viewType.includes("markdown.preview"));
+      // The preview tab appears a moment after the command resolves.
+      for (let i = 0; i < 50 && previews().length === 0; i++) await new Promise((r) => setTimeout(r, 100));
+      assert.equal(previews().length, 1);
+    },
     "the github and off styles change the render": async () => {
       const config = vscode.workspace.getConfiguration("ekleapLabs.markdownPreview");
       const source = fs.readFileSync(fixture("sample.md").fsPath, "utf8");

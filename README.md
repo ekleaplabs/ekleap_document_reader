@@ -33,8 +33,9 @@ Open any Markdown preview and it gets a clean page layout that follows your them
 ### Markdown preview
 
 The extension restyles VS Code's own Markdown preview (Cmd+Shift+V on macOS, Ctrl+Shift+V on
-Windows and Linux; Cmd+K V or Ctrl+K V opens it beside the editor). By default a document reads
-like a page on a documentation website:
+Windows and Linux; Cmd+K V or Ctrl+K V opens it beside the editor). You can also click the
+**Preview with ekleap Reader** book icon in a Markdown file's title bar, or right-click a `.md`
+file in the Explorer. By default a document reads like a page on a documentation website:
 
 ![The Markdown preview in website style, light theme](images/screenshots/markdown-preview-light.png)
 

@@ -171,6 +171,12 @@ export function activate(context: vscode.ExtensionContext) {
       supportsMultipleEditorsPerDocument: true,
     }),
   );
+  // Title bar and Explorer pass the file's Uri; from the Command Palette it is undefined and the active editor is used.
+  context.subscriptions.push(
+    vscode.commands.registerCommand("ekleapLabs.previewMarkdown", (uri?: vscode.Uri) =>
+      vscode.commands.executeCommand("markdown.showPreviewToSide", uri),
+    ),
+  );
   // Re-render open Markdown previews when the style setting changes.
   context.subscriptions.push(
     vscode.workspace.onDidChangeConfiguration((e) => {
