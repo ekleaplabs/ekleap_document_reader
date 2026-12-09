@@ -69,8 +69,8 @@ You need [Git](https://git-scm.com/), [Node.js](https://nodejs.org/) 22.18 or ne
 1.95 or newer (or an editor based on it, such as Cursor or VSCodium).
 
 ```sh
-git clone https://github.com/DipakShrestha-ADS/ekleap_document_reader_vsext.git
-cd ekleap_document_reader_vsext
+git clone https://github.com/ekleaplabs/ekleap_document_reader.git
+cd ekleap_document_reader
 npm ci
 npm run package
 ```

@@ -8,12 +8,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/DipakShrestha-ADS/ekleap_document_reader_vsext.git"
+    "url": "https://github.com/ekleaplabs/ekleap_document_reader.git"
   },
   "bugs": {
-    "url": "https://github.com/DipakShrestha-ADS/ekleap_document_reader_vsext/issues"
+    "url": "https://github.com/ekleaplabs/ekleap_document_reader/issues"
   },
-  "homepage": "https://github.com/DipakShrestha-ADS/ekleap_document_reader_vsext#readme",
+  "homepage": "https://github.com/ekleaplabs/ekleap_document_reader#readme",
   "private": true,
   "engines": {
     "vscode": "^1.95.0"

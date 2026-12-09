@@ -20,8 +20,8 @@ newer.
 1. Fork the repository on GitHub, then clone your fork:
 
    ```sh
-   git clone https://github.com/<your-username>/ekleap_document_reader_vsext.git
-   cd ekleap_document_reader_vsext
+   git clone https://github.com/<your-username>/ekleap_document_reader.git
+   cd ekleap_document_reader
    npm ci
    ```
 
