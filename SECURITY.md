@@ -1,6 +1,6 @@
 # Security policy
 
-ekleap labs Document Reader opens files that may come from anyone, so we take security reports
+Ekleap Labs Document Reader opens files that may come from anyone, so we take security reports
 seriously and are grateful for them.
 
 ## Reporting a vulnerability

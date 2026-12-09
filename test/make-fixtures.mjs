@@ -73,7 +73,7 @@ function writePdf(file, pageCount) {
     let content = text(72, 750, 12, `Page ${i + 1} of ${pageCount}`);
     let annots = "";
     if (i === 0) {
-      content += text(72, 700, 24, "ekleap labs PDF Reader fixture");
+      content += text(72, 700, 24, "Ekleap Labs PDF Reader fixture");
       content += text(72, 660, 14, "External link: https://example.com/");
       content += text(72, 630, 14, "Internal link: go to page 3");
       content += text(72, 600, 14, "Blocked link: javascript:alert(1)");

@@ -1,5 +1,5 @@
 /*
- * ekleap labs Document Reader: styles for VS Code's built-in Markdown preview.
+ * Ekleap Labs Document Reader: styles for VS Code's built-in Markdown preview.
  *
  * The ekleapLabs.markdownPreview.style setting picks the look. Our markdown-it plugin writes a hidden
  * .ekl-style-<name> marker into every render, and each layer below is scoped to its marker, so

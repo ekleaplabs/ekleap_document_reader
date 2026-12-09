@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve ekleap labs Document Reader. This guide covers how to report a problem,
+Thanks for helping improve Ekleap Labs Document Reader. This guide covers how to report a problem,
 set up the project, test a change and open a pull request.
 
 ## Reporting bugs and asking for features

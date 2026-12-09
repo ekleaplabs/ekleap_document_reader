@@ -1,7 +1,7 @@
-# ekleap labs Document Reader
+# Ekleap Labs Document Reader
 
-A fast, secure, offline PDF viewer for VS Code, plus a Markdown preview that reads like a
-documentation website. Open any `.pdf` file and it shows as a document instead of binary text.
+**A Visual Studio Code extension.** A fast, secure, offline PDF viewer, plus a Markdown preview
+that reads like a documentation website. Open any `.pdf` file and it shows as a document instead of binary text.
 Open any Markdown preview and it gets a clean page layout that follows your theme.
 
 ![The PDF viewer showing a document with search matches highlighted](images/screenshots/pdf-viewer.png)
@@ -34,7 +34,7 @@ Open any Markdown preview and it gets a clean page layout that follows your them
 
 The extension restyles VS Code's own Markdown preview (Cmd+Shift+V on macOS, Ctrl+Shift+V on
 Windows and Linux; Cmd+K V or Ctrl+K V opens it beside the editor). You can also click the
-**Preview with ekleap Reader** book icon in a Markdown file's title bar, or right-click a `.md`
+**Preview with Ekleap Reader** book icon in a Markdown file's title bar, or right-click a `.md`
 file in the Explorer. By default a document reads like a page on a documentation website:
 
 ![The Markdown preview in website style, light theme](images/screenshots/markdown-preview-light.png)

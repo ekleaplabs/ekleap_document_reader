@@ -1,7 +1,7 @@
 {
   "name": "ekleap-labs-document-reader",
-  "displayName": "ekleap labs Document Reader",
-  "description": "Fast, secure, offline PDF viewer and a GitHub-style Markdown preview.",
+  "displayName": "Ekleap Labs Document Reader",
+  "description": "Fast, secure, offline PDF viewer and a documentation-style Markdown preview for VS Code.",
   "version": "0.1.0",
   "publisher": "ekleap-labs",
   "icon": "images/icon.png",
@@ -45,7 +45,7 @@
     "customEditors": [
       {
         "viewType": "ekleapLabs.pdfReader",
-        "displayName": "ekleap labs PDF Reader",
+        "displayName": "Ekleap Labs PDF Reader",
         "selector": [
           {
             "filenamePattern": "*.pdf"
@@ -57,8 +57,8 @@
     "commands": [
       {
         "command": "ekleapLabs.previewMarkdown",
-        "title": "Preview with ekleap Reader",
-        "category": "ekleap labs",
+        "title": "Preview with Ekleap Reader",
+        "category": "Ekleap Labs",
         "icon": "$(book)"
       }
     ],
@@ -92,7 +92,7 @@
       "./dist/markdown-preview.js"
     ],
     "configuration": {
-      "title": "ekleap labs Document Reader",
+      "title": "Ekleap Labs Document Reader",
       "properties": {
         "ekleapLabs.markdownPreview.style": {
           "type": "string",

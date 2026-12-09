@@ -93,7 +93,7 @@ exports.run = async function run() {
         assert.ok(html.includes(part), `render is missing ${part}`);
       await vscode.commands.executeCommand("markdown.showPreview", fixture("sample.md"));
     },
-    "Preview with ekleap Reader opens the preview beside the file": async () => {
+    "Preview with Ekleap Reader opens the preview beside the file": async () => {
       await vscode.commands.executeCommand("workbench.action.closeAllEditors");
       await vscode.commands.executeCommand("ekleapLabs.previewMarkdown", fixture("sample.md"));
       const previews = () =>

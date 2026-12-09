@@ -1,6 +1,6 @@
 # Third-party notices
 
-ekleap labs Document Reader includes the following third-party software. Each component's full license
+Ekleap Labs Document Reader includes the following third-party software. Each component's full license
 text ships inside the extension at the path shown.
 
 | Component | License | License file in the extension |
