@@ -1,6 +1,7 @@
 // Generates test PDFs that exercise the risky parts of the viewer:
 // external/internal/blocked links, CJK text (needs bundled CMaps), a JPEG 2000 image (needs wasm),
-// many pages (lazy rendering) and a corrupt file. Needs macOS `sips` for the JPEG 2000 image.
+// many pages (lazy rendering) and a corrupt file. The JPEG 2000 image needs macOS `sips`; elsewhere
+// a plain image takes its place, so the wasm decoder is only exercised on macOS.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,11 +31,22 @@ function jp2Image() {
   const tmp = join(tmpdir(), `ekleap-labs-fixture-${process.pid}`);
   mkdirSync(tmp, { recursive: true });
   writeFileSync(join(tmp, "img.bmp"), bmp);
-  execFileSync("sips", ["-s", "format", "jp2", join(tmp, "img.bmp"), "--out", join(tmp, "img.jp2")], { stdio: "ignore" });
-  const jp2 = readFileSync(join(tmp, "img.jp2"));
-  rmSync(tmp, { recursive: true, force: true });
-  return jp2;
+  try {
+    execFileSync("sips", ["-s", "format", "jp2", join(tmp, "img.bmp"), "--out", join(tmp, "img.jp2")], { stdio: "ignore" });
+    return readFileSync(join(tmp, "img.jp2"));
+  } catch {
+    return undefined;
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 }
+
+function image() {
+  const jp2 = jp2Image();
+  if (jp2) return { dict: "/Filter/JPXDecode", data: jp2 };
+  return { dict: "/ColorSpace/DeviceRGB/BitsPerComponent 8", data: Buffer.alloc(64 * 64 * 3, 0x80) };
+}
+const img = image();
 
 function writePdf(file, pageCount) {
   const objs = []; // index = object number - 1
@@ -52,7 +64,7 @@ function writePdf(file, pageCount) {
   set(4, "<</Type/Font/Subtype/Type0/BaseFont/STSong-Light-UniGB-UCS2-H/Encoding/UniGB-UCS2-H/DescendantFonts[5 0 R]>>");
   set(5, "<</Type/Font/Subtype/CIDFontType0/BaseFont/STSong-Light/CIDSystemInfo<</Registry(Adobe)/Ordering(GB1)/Supplement 2>>/FontDescriptor 6 0 R/DW 1000>>");
   set(6, "<</Type/FontDescriptor/FontName/STSong-Light/Flags 6/FontBBox[-25 -254 1000 880]/ItalicAngle 0/Ascent 880/Descent -120/CapHeight 880/StemV 93>>");
-  set(7, stream("/Type/XObject/Subtype/Image/Width 64/Height 64/Filter/JPXDecode", jp2Image()));
+  set(7, stream(`/Type/XObject/Subtype/Image/Width 64/Height 64${img.dict}`, img.data));
 
   const text = (x, y, size, s) => `BT /F1 ${size} Tf ${x} ${y} Td (${s.replace(/[()\\]/g, "\\$&")}) Tj ET\n`;
   const link = (rect, action) => `<</Type/Annot/Subtype/Link/Rect[${rect}]/Border[0 0 1]/C[0 0 1]/${action}>>`;
