@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const dir = new URL("fixtures/", import.meta.url).pathname;
+const dir = join(import.meta.dirname, "fixtures");
 mkdirSync(dir, { recursive: true });
 
 function jp2Image() {
@@ -178,7 +178,7 @@ writeFileSync(
 );
 try {
   // Optional: needs macOS Swift + PDFKit. The password test is skipped without it.
-  execFileSync("swift", [new URL("encrypt.swift", import.meta.url).pathname, join(dir, "fixture.pdf"), join(dir, "encrypted.pdf")], {
+  execFileSync("swift", [join(import.meta.dirname, "encrypt.swift"), join(dir, "fixture.pdf"), join(dir, "encrypted.pdf")], {
     stdio: "ignore",
   });
 } catch {
