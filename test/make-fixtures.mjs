@@ -108,6 +108,37 @@ function writePdf(file, pageCount) {
 writePdf("fixture.pdf", 150);
 writePdf("large.pdf", 2000);
 writeFileSync(join(dir, "broken.pdf"), "%PDF-1.7\nthis is not a real pdf\n");
+const longCell = "A long cell that must wrap inside its column instead of stretching the table off screen. ".repeat(4);
+writeFileSync(
+  join(dir, "sample.md"),
+  `# Markdown preview sample
+
+Intro paragraph with \`inline code\`, **bold**, a [link](https://example.com/) and <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>.
+
+## Wide table
+
+| # | Item | Details | Owner | Amount |
+|:-:|------|---------|-------|-------:|
+| 1 | Scope | ${longCell} | Team A | 1,200 |
+| 2 | Build | Short | Team B | 35,000 |
+| 3 | Launch | Line one<br>line two | Team C | 9 |
+
+## Other blocks
+
+> A quote with a second sentence.
+
+\`\`\`ts
+const answer: number = 42;
+\`\`\`
+
+- One
+- Two
+
+---
+
+### Heading three
+`,
+);
 try {
   // Optional: needs macOS Swift + PDFKit. The password test is skipped without it.
   execFileSync("swift", [new URL("encrypt.swift", import.meta.url).pathname, join(dir, "fixture.pdf"), join(dir, "encrypted.pdf")], {

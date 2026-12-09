@@ -1,7 +1,7 @@
 {
-  "name": "pdf-reader",
-  "displayName": "ekleap labs PDF Reader",
-  "description": "Fast, secure, offline PDF viewer. PDF scripts and network access are blocked.",
+  "name": "document-reader",
+  "displayName": "ekleap labs Document Reader",
+  "description": "Fast, secure, offline PDF viewer and a GitHub-style Markdown preview.",
   "version": "0.1.0",
   "publisher": "ekleap-labs",
   "icon": "images/icon.png",
@@ -17,6 +17,8 @@
     "pdf",
     "viewer",
     "reader",
+    "markdown",
+    "preview",
     "latex",
     "typst"
   ],
@@ -43,6 +45,9 @@
         ],
         "priority": "default"
       }
+    ],
+    "markdown.previewStyles": [
+      "./dist/markdown-preview.css"
     ]
   },
   "scripts": {

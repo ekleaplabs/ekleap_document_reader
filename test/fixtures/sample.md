@@ -1,0 +1,26 @@
+# Markdown preview sample
+
+Intro paragraph with `inline code`, **bold**, a [link](https://example.com/) and <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>.
+
+## Wide table
+
+| # | Item | Details | Owner | Amount |
+|:-:|------|---------|-------|-------:|
+| 1 | Scope | A long cell that must wrap inside its column instead of stretching the table off screen. A long cell that must wrap inside its column instead of stretching the table off screen. A long cell that must wrap inside its column instead of stretching the table off screen. A long cell that must wrap inside its column instead of stretching the table off screen.  | Team A | 1,200 |
+| 2 | Build | Short | Team B | 35,000 |
+| 3 | Launch | Line one<br>line two | Team C | 9 |
+
+## Other blocks
+
+> A quote with a second sentence.
+
+```ts
+const answer: number = 42;
+```
+
+- One
+- Two
+
+---
+
+### Heading three

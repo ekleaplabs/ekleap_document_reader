@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Renamed to ekleap labs Document Reader
+- GitHub-style Markdown preview: readable tables with a grid, shaded header, stripes and wrapping cells
 - Extension icon
 - Released under the MIT license
 

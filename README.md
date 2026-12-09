@@ -1,4 +1,4 @@
-# ekleap labs PDF Reader
+# ekleap labs Document Reader
 
 A fast, secure, offline PDF viewer for VS Code. Open any `.pdf` file and it shows here instead
 of as binary text.
@@ -25,6 +25,19 @@ of as binary text.
 - Chinese, Japanese and Korean text, JPEG 2000 and JBIG2 images and color-managed images
   all work without a network connection.
 
+## Markdown preview
+
+The extension also restyles VS Code's own Markdown preview (Cmd+Shift+V on macOS, Ctrl+Shift+V on
+Windows and Linux; Cmd+K V or Ctrl+K V opens it beside the editor) to look like GitHub:
+
+- Tables get a full grid, a shaded header row, light row stripes and top-aligned cells. Long
+  cells wrap inside their column, and a table scrolls sideways only when it can't fit.
+- Headings, code blocks, inline code, quotes, dividers and keyboard keys follow GitHub's look.
+- Colors come from your VS Code theme, so light, dark and high contrast themes all work.
+
+Everything else stays the built-in preview: scroll sync, links, images and its security settings.
+To go back to the plain look, disable the extension.
+
 ## Security
 
 PDFs are untrusted input, so the viewer is locked down:
@@ -41,16 +54,16 @@ PDFs are untrusted input, so the viewer is locked down:
 
 ## Install
 
-1. Get `pdf-reader-<version>.vsix` (see Packaging below).
+1. Get `document-reader-<version>.vsix` (see Packaging below).
 2. In VS Code, open the Extensions view, click the `...` menu, choose **Install from VSIX...**
    and pick the file. Or run:
-   `code --install-extension pdf-reader-<version>.vsix`
+   `code --install-extension document-reader-<version>.vsix`
 3. Open any PDF.
 
 VS Code installs an extension into the current profile only. To use it in other profiles, either
 right-click it in the Extensions view and choose **Apply Extension to all Profiles**, or install it
 per profile (the name must match exactly, or VS Code creates a new empty profile):
-`code --profile "Private" --install-extension pdf-reader-<version>.vsix`
+`code --profile "Private" --install-extension document-reader-<version>.vsix`
 
 If another PDF extension is installed, VS Code may ask which one to use. You can switch at any
 time with **Reopen Editor With...** from the Command Palette.
@@ -81,6 +94,7 @@ Code; set `VSCODE_PATH` to use another build, or leave it unset elsewhere to dow
 | `src/links.ts` | Which links may open outside VS Code |
 | `media/viewer.ts` | The viewer page: PDF.js, toolbar, find, view state |
 | `media/viewer.css` | Viewer styles, using VS Code theme colors |
+| `media/markdown-preview.css` | GitHub-style layer for the built-in Markdown preview |
 | `esbuild.mjs` | Bundles the code and copies the PDF.js runtime files into `dist/` |
 | `test/` | Test PDF generator, unit tests and end-to-end tests |
 
@@ -100,7 +114,7 @@ Code; set `VSCODE_PATH` to use another build, or leave it unset elsewhere to dow
 npm run package
 ```
 
-This builds a production bundle and writes `pdf-reader-<version>.vsix`. Only `dist/` and
+This builds a production bundle and writes `document-reader-<version>.vsix`. Only `dist/` and
 the documents in the project root go into the package (see `.vscodeignore`).
 
 ## Not included

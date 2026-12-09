@@ -6,7 +6,7 @@ const path = require("node:path");
 const fixture = (name) => vscode.Uri.file(path.join(__dirname, "fixtures", name));
 
 exports.run = async function run() {
-  const api = await vscode.extensions.getExtension("ekleap-labs.pdf-reader").activate();
+  const api = await vscode.extensions.getExtension("ekleap-labs.document-reader").activate();
   const violations = [];
   api.messages(({ message }) => message.type === "cspViolation" && violations.push(message));
 
@@ -77,6 +77,14 @@ exports.run = async function run() {
       } finally {
         fs.rmSync(target, { force: true });
       }
+    },
+    "adds the GitHub-style stylesheet to the Markdown preview": async () => {
+      const ext = vscode.extensions.getExtension("ekleap-labs.document-reader");
+      const styles = ext.packageJSON.contributes["markdown.previewStyles"];
+      assert.deepEqual(styles, ["./dist/markdown-preview.css"]);
+      const css = require("node:fs").readFileSync(path.join(ext.extensionPath, styles[0]), "utf8");
+      assert.match(css, /\.vscode-body table/);
+      await vscode.commands.executeCommand("markdown.showPreview", fixture("sample.md"));
     },
     "no Content-Security-Policy violations (nothing tried to reach the network)": async () => {
       assert.deepEqual(violations, []);

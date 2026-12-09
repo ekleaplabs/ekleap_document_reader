@@ -1,0 +1,187 @@
+/*
+ * GitHub-style layer for VS Code's built-in Markdown preview (contributed via markdown.previewStyles).
+ * Every rule starts with .vscode-body (the preview's <body> class) so it outranks the built-in
+ * stylesheet. Colors come from the active VS Code theme, so light, dark and high contrast all work.
+ */
+
+.vscode-body {
+  --ekl-border: color-mix(in srgb, var(--vscode-foreground) 22%, transparent);
+  --ekl-muted: var(--vscode-descriptionForeground, color-mix(in srgb, var(--vscode-foreground) 70%, transparent));
+  --ekl-header-bg: color-mix(in srgb, var(--vscode-foreground) 8%, transparent);
+  --ekl-stripe-bg: color-mix(in srgb, var(--vscode-foreground) 3.5%, transparent);
+  --ekl-code-bg: var(--vscode-textCodeBlock-background, color-mix(in srgb, var(--vscode-foreground) 8%, transparent));
+}
+
+.vscode-body.vscode-high-contrast {
+  --ekl-border: var(--vscode-contrastBorder, currentColor);
+  --ekl-header-bg: transparent;
+  --ekl-stripe-bg: transparent;
+}
+
+/* ---- Tables: the main fix ---- */
+
+/* GitHub's pattern: the table is a block that wraps long cells to fit, and scrolls sideways
+   only when its columns can't shrink any further. */
+.vscode-body table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow: auto;
+  border-collapse: collapse;
+  border-spacing: 0;
+  margin: 0 0 16px;
+}
+
+.vscode-body table th,
+.vscode-body table td {
+  min-width: 3em;
+  padding: 6px 13px;
+  border: 1px solid var(--ekl-border);
+  vertical-align: top;
+  text-align: left; /* column alignment from the Markdown arrives as inline style and still wins */
+}
+
+.vscode-body table th {
+  font-weight: 600;
+  background: var(--ekl-header-bg);
+}
+
+.vscode-body table tr:nth-child(2n) td {
+  background: var(--ekl-stripe-bg);
+}
+
+.vscode-body table td > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---- Headings ---- */
+
+.vscode-body h1,
+.vscode-body h2,
+.vscode-body h3,
+.vscode-body h4,
+.vscode-body h5,
+.vscode-body h6 {
+  margin: 24px 0 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.vscode-body h1 {
+  font-size: 2em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--ekl-border);
+}
+
+.vscode-body h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--ekl-border);
+}
+
+.vscode-body h3 {
+  font-size: 1.25em;
+}
+
+.vscode-body h4 {
+  font-size: 1em;
+}
+
+.vscode-body h5 {
+  font-size: 0.875em;
+}
+
+.vscode-body h6 {
+  font-size: 0.85em;
+  color: var(--ekl-muted);
+}
+
+/* Content sits in .markdown-body; newer VS Code puts a hidden Mermaid config span first. */
+.vscode-body .markdown-body > :first-child,
+.vscode-body .markdown-body > [aria-hidden="true"]:first-child + * {
+  margin-top: 0;
+}
+
+/* ---- Text blocks ---- */
+
+.vscode-body p,
+.vscode-body blockquote,
+.vscode-body ul,
+.vscode-body ol,
+.vscode-body dl,
+.vscode-body pre,
+.vscode-body details {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.vscode-body ul,
+.vscode-body ol {
+  padding-left: 2em;
+}
+
+.vscode-body li + li {
+  margin-top: 0.25em;
+}
+
+.vscode-body li > p {
+  margin-top: 16px;
+}
+
+.vscode-body blockquote {
+  padding: 0 1em;
+  color: var(--ekl-muted);
+  background: transparent;
+  border-left: 0.25em solid var(--ekl-border);
+}
+
+.vscode-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.vscode-body hr {
+  height: 0.25em;
+  padding: 0;
+  margin: 24px 0;
+  background: var(--ekl-border);
+  border: 0;
+}
+
+.vscode-body img {
+  max-width: 100%;
+}
+
+/* ---- Code ---- */
+
+.vscode-body :not(pre) > code {
+  padding: 0.2em 0.4em;
+  font-size: 85%;
+  border-radius: 6px;
+  background: var(--ekl-code-bg);
+}
+
+.vscode-body pre {
+  padding: 16px;
+  overflow: auto;
+  line-height: 1.45;
+  border-radius: 6px;
+  background: var(--ekl-code-bg);
+}
+
+.vscode-body pre code {
+  padding: 0;
+  font-size: 85%;
+  background: transparent;
+}
+
+.vscode-body kbd {
+  display: inline-block;
+  padding: 3px 5px;
+  font-size: 11px;
+  line-height: 10px;
+  vertical-align: middle;
+  border: 1px solid var(--ekl-border);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--ekl-code-bg);
+}
