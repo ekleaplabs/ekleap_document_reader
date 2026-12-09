@@ -127,8 +127,8 @@ filled in at render time.
 4. Open a pull request against `main` and fill in the template. Screenshots help a lot for
    anything visual, in both a light and a dark theme.
 
-Continuous integration runs the type check, unit tests and end-to-end tests on Linux and
-Windows for every pull request. Maintainers run them on macOS before a release. A maintainer will review your change, and may ask for small
+Continuous integration runs the type check, unit tests and end-to-end tests on Linux, macOS and
+Windows for every pull request. A maintainer will review your change, and may ask for small
 edits before merging.
 
 By contributing, you agree that your work is released under the [MIT License](LICENSE).
