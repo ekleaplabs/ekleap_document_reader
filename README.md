@@ -28,15 +28,36 @@ of as binary text.
 ## Markdown preview
 
 The extension also restyles VS Code's own Markdown preview (Cmd+Shift+V on macOS, Ctrl+Shift+V on
-Windows and Linux; Cmd+K V or Ctrl+K V opens it beside the editor) to look like GitHub:
+Windows and Linux; Cmd+K V or Ctrl+K V opens it beside the editor). By default a document reads
+like a page on a documentation website:
 
-- Tables get a full grid, a shaded header row, light row stripes and top-aligned cells. Long
-  cells wrap inside their column, and a table scrolls sideways only when it can't fit.
-- Headings, code blocks, inline code, quotes, dividers and keyboard keys follow GitHub's look.
-- Colors come from your VS Code theme, so light, dark and high contrast themes all work.
+- A centered reading column at a comfortable line length, with a page header built from the first
+  `# Title`: the folder path above it, reading time, word count and number of sections below it.
+- An **On this page** sidebar listing the sections, with the one you are reading highlighted. In a
+  narrow window it folds into a **Contents** button.
+- A reading progress bar, a back to top button, and a `#` link on each heading.
+- Code blocks in cards with the language name and a **Copy** button.
+- Tables in rounded cards with a shaded header, row stripes and wrapping cells. A wide table may
+  extend past the text column, and scrolls sideways only when it can't fit.
+- GitHub alerts (`> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) as colored
+  callouts, task lists (`- [ ]`, `- [x]`) with checkboxes, and footnotes (`[^1]`) collected in a
+  Notes section.
+- Images with rounded corners, a caption from the image title (the quoted text after the image path) and
+  click to enlarge.
 
-Everything else stays the built-in preview: scroll sync, links, images and its security settings.
-To go back to the plain look, disable the extension.
+Colors come from your VS Code theme, so light, dark and high contrast themes all work. Fonts are
+the system fonts, so nothing is downloaded.
+
+Choose the look with the **ekleapLabs.markdownPreview.style** setting:
+
+| Value | Look |
+|---|---|
+| `website` (default) | The documentation website layout described above |
+| `github` | GitHub's look, with alerts, task lists and footnotes |
+| `off` | VS Code's plain preview |
+
+Everything else stays the built-in preview: scroll sync, double-click to jump to the source line,
+links, math, Mermaid diagrams and its security settings.
 
 ## Security
 
@@ -83,9 +104,14 @@ npm test            # type check, unit tests and end-to-end tests
 
 Press F5 in VS Code to start a development window with the test PDFs open.
 
+To check the Markdown preview design without VS Code, render a file to a standalone page:
+`node test/render-preview.ts in.md out.html [dark|light] [website|github|off]` (after
+`npm run build`), then open `out.html` in a browser.
+
 `npm run test:e2e` opens a real VS Code window with a throwaway profile, opens generated test
 PDFs and checks what the viewer reports: page counts, load errors, the password flow, reload on
-change and that no Content Security Policy violation happened. On macOS it uses the installed VS
+change and that no Content Security Policy violation happened. It also renders a sample Markdown
+file through VS Code's preview renderer in each style. On macOS it uses the installed VS
 Code; set `VSCODE_PATH` to use another build, or leave it unset elsewhere to download one.
 
 | Path | What it is |
@@ -94,7 +120,9 @@ Code; set `VSCODE_PATH` to use another build, or leave it unset elsewhere to dow
 | `src/links.ts` | Which links may open outside VS Code |
 | `media/viewer.ts` | The viewer page: PDF.js, toolbar, find, view state |
 | `media/viewer.css` | Viewer styles, using VS Code theme colors |
-| `media/markdown-preview.css` | GitHub-style layer for the built-in Markdown preview |
+| `src/markdown.ts` | markdown-it plugin for the preview: alerts, task lists, footnotes, page header |
+| `media/markdown-preview.css` | Website and GitHub styles for the built-in Markdown preview |
+| `media/markdown-preview.ts` | Preview script: sidebar, progress bar, copy buttons, image zoom |
 | `esbuild.mjs` | Bundles the code and copies the PDF.js runtime files into `dist/` |
 | `test/` | Test PDF generator, unit tests and end-to-end tests |
 
