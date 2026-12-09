@@ -1,12 +1,16 @@
 // Dev helper: renders Markdown roughly as VS Code's preview does, wrapped in our CSS and script, for visual checks.
 // Usage: node test/render-preview.ts <in.md> <out.html> [dark|light] [website|github|off]
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, resolve } from "node:path";
 import MarkdownIt from "markdown-it";
 import { extendMarkdownIt, type PreviewStyle } from "../src/markdown.ts";
 
 const [input, output, theme = "dark", style = "website"] = process.argv.slice(2);
 const md = MarkdownIt({ html: true, linkify: true, typographer: true });
-extendMarkdownIt(md, () => style as PreviewStyle, () => "docs / proposal");
+extendMarkdownIt(md, () => style as PreviewStyle, () => {
+  const dir = dirname(resolve(input)); // the last two folders, like the breadcrumb in VS Code
+  return `${basename(dirname(dir))} / ${basename(dir)}`;
+});
 md.core.ruler.push("ids", (state) => {
   for (const t of state.tokens)
     if (t.type === "heading_open") {
@@ -22,7 +26,7 @@ const builtin = "/Applications/Visual Studio Code.app/Contents/Resources/app/ext
 const html = `<!DOCTYPE html><html><head><meta charset="utf-8">
 <style>:root{${vars};--vscode-font-family:-apple-system,BlinkMacSystemFont,sans-serif;--vscode-editor-font-family:Menlo,monospace}
 body{background:var(--vscode-editor-background);color:var(--vscode-editor-foreground);font-family:var(--vscode-font-family)}</style>
-<style>${readFileSync(builtin, "utf8")}</style><style>${readFileSync("dist/markdown-preview.css", "utf8")}</style></head>
+<style>${existsSync(builtin) ? readFileSync(builtin, "utf8") : ""}</style><style>${readFileSync("dist/markdown-preview.css", "utf8")}</style></head>
 <body class="vscode-body vscode-${theme}"><div class="markdown-body" dir="auto">${md.render(readFileSync(input, "utf8"))}</div>
 <script>${readFileSync("dist/markdown-preview.js", "utf8")}</script></body></html>`;
 writeFileSync(output, html);
