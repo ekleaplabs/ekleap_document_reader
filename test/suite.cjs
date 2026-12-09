@@ -7,7 +7,7 @@ const path = require("node:path");
 const fixture = (name) => vscode.Uri.file(path.join(__dirname, "fixtures", name));
 
 exports.run = async function run() {
-  const api = await vscode.extensions.getExtension("ekleap-labs.document-reader").activate();
+  const api = await vscode.extensions.getExtension("ekleap-labs.ekleap-labs-document-reader").activate();
   const violations = [];
   api.messages(({ message }) => message.type === "cspViolation" && violations.push(message));
 
@@ -80,7 +80,7 @@ exports.run = async function run() {
       }
     },
     "styles the Markdown preview as a website by default": async () => {
-      const ext = vscode.extensions.getExtension("ekleap-labs.document-reader");
+      const ext = vscode.extensions.getExtension("ekleap-labs.ekleap-labs-document-reader");
       const { contributes } = ext.packageJSON;
       assert.deepEqual(contributes["markdown.previewStyles"], ["./dist/markdown-preview.css"]);
       assert.deepEqual(contributes["markdown.previewScripts"], ["./dist/markdown-preview.js"]);

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Renamed to ekleap labs Document Reader
+- Renamed to ekleap labs Document Reader (extension id `ekleap-labs.ekleap-labs-document-reader`)
 - Markdown preview styled like a documentation website: reading column, page header with reading
   time, On this page sidebar, progress bar, code cards with a copy button, table cards, callouts,
   task lists, footnotes, image captions and zoom

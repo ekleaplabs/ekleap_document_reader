@@ -1,5 +1,5 @@
 {
-  "name": "document-reader",
+  "name": "ekleap-labs-document-reader",
   "displayName": "ekleap labs Document Reader",
   "description": "Fast, secure, offline PDF viewer and a GitHub-style Markdown preview.",
   "version": "0.1.0",

@@ -75,16 +75,16 @@ PDFs are untrusted input, so the viewer is locked down:
 
 ## Install
 
-1. Get `document-reader-<version>.vsix` (see Packaging below).
+1. Get `ekleap-labs-document-reader-<version>.vsix` (see Packaging below).
 2. In VS Code, open the Extensions view, click the `...` menu, choose **Install from VSIX...**
    and pick the file. Or run:
-   `code --install-extension document-reader-<version>.vsix`
+   `code --install-extension ekleap-labs-document-reader-<version>.vsix`
 3. Open any PDF.
 
 VS Code installs an extension into the current profile only. To use it in other profiles, either
 right-click it in the Extensions view and choose **Apply Extension to all Profiles**, or install it
 per profile (the name must match exactly, or VS Code creates a new empty profile):
-`code --profile "Private" --install-extension document-reader-<version>.vsix`
+`code --profile "Private" --install-extension ekleap-labs-document-reader-<version>.vsix`
 
 If another PDF extension is installed, VS Code may ask which one to use. You can switch at any
 time with **Reopen Editor With...** from the Command Palette.
@@ -142,7 +142,7 @@ Code; set `VSCODE_PATH` to use another build, or leave it unset elsewhere to dow
 npm run package
 ```
 
-This builds a production bundle and writes `document-reader-<version>.vsix`. Only `dist/` and
+This builds a production bundle and writes `ekleap-labs-document-reader-<version>.vsix`. Only `dist/` and
 the documents in the project root go into the package (see `.vscodeignore`).
 
 ## Not included
