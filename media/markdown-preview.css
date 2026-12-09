@@ -1,187 +1,676 @@
 /*
- * GitHub-style layer for VS Code's built-in Markdown preview (contributed via markdown.previewStyles).
- * Every rule starts with .vscode-body (the preview's <body> class) so it outranks the built-in
- * stylesheet. Colors come from the active VS Code theme, so light, dark and high contrast all work.
+ * ekleap labs Document Reader: styles for VS Code's built-in Markdown preview.
+ *
+ * The ekleapLabs.markdownPreview.style setting picks the look. Our markdown-it plugin writes a hidden
+ * .ekl-style-<name> marker into every render, and each layer below is scoped to its marker, so
+ * "off" leaves the preview untouched. Colors derive from the active VS Code theme.
  */
 
+/* ---------- Design tokens ---------- */
+
 .vscode-body {
-  --ekl-border: color-mix(in srgb, var(--vscode-foreground) 22%, transparent);
-  --ekl-muted: var(--vscode-descriptionForeground, color-mix(in srgb, var(--vscode-foreground) 70%, transparent));
-  --ekl-header-bg: color-mix(in srgb, var(--vscode-foreground) 8%, transparent);
-  --ekl-stripe-bg: color-mix(in srgb, var(--vscode-foreground) 3.5%, transparent);
-  --ekl-code-bg: var(--vscode-textCodeBlock-background, color-mix(in srgb, var(--vscode-foreground) 8%, transparent));
+  --ekl-fg: var(--vscode-editor-foreground, var(--vscode-foreground));
+  --ekl-bg: var(--vscode-editor-background);
+  --ekl-muted: var(--vscode-descriptionForeground, color-mix(in srgb, var(--ekl-fg) 65%, transparent));
+  --ekl-accent: var(--vscode-textLink-foreground, #3b82f6);
+  --ekl-border: color-mix(in srgb, var(--ekl-fg) 14%, transparent);
+  --ekl-border-strong: color-mix(in srgb, var(--ekl-fg) 24%, transparent);
+  --ekl-surface: color-mix(in srgb, var(--ekl-fg) 3.5%, transparent);
+  --ekl-surface-2: color-mix(in srgb, var(--ekl-fg) 7%, transparent);
+  --ekl-code-bg: var(--vscode-textCodeBlock-background, var(--ekl-surface-2));
+  --ekl-mono: var(--vscode-editor-font-family, ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace);
+  --ekl-radius: 12px;
+  --ekl-radius-sm: 8px;
+  --ekl-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px -10px rgb(0 0 0 / 0.14);
+  --ekl-shadow-lg: 0 16px 48px -16px rgb(0 0 0 / 0.3);
+  --ekl-note: #2563eb;
+  --ekl-tip: #15803d;
+  --ekl-important: #7c3aed;
+  --ekl-warning: #b45309;
+  --ekl-caution: #dc2626;
 }
 
-.vscode-body.vscode-high-contrast {
+.vscode-body.vscode-dark {
+  --ekl-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -14px rgb(0 0 0 / 0.7);
+  --ekl-shadow-lg: 0 20px 56px -16px rgb(0 0 0 / 0.75);
+  --ekl-note: #60a5fa;
+  --ekl-tip: #4ade80;
+  --ekl-important: #a78bfa;
+  --ekl-warning: #fbbf24;
+  --ekl-caution: #f87171;
+}
+
+.vscode-body:is(.vscode-high-contrast, .vscode-high-contrast-light) {
   --ekl-border: var(--vscode-contrastBorder, currentColor);
-  --ekl-header-bg: transparent;
-  --ekl-stripe-bg: transparent;
+  --ekl-border-strong: var(--vscode-contrastBorder, currentColor);
+  --ekl-surface: transparent;
+  --ekl-surface-2: transparent;
+  --ekl-shadow: none;
+  --ekl-shadow-lg: none;
 }
 
-/* ---- Tables: the main fix ---- */
+.ekl-config {
+  display: none;
+}
 
-/* GitHub's pattern: the table is a block that wraps long cells to fit, and scrolls sideways
-   only when its columns can't shrink any further. */
-.vscode-body table {
-  display: block;
-  width: max-content;
-  max-width: 100%;
+/* ---------- GitHub look (style: github) ---------- */
+
+.vscode-body:has(.ekl-style-github) {
+  & table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow: auto;
+    border-collapse: collapse;
+    border-spacing: 0;
+    margin: 0 0 16px;
+  }
+
+  & table th,
+  & table td {
+    min-width: 3em;
+    padding: 6px 13px;
+    border: 1px solid var(--ekl-border-strong);
+    vertical-align: top;
+    text-align: left; /* column alignment from the Markdown arrives as inline style and still wins */
+  }
+
+  & table th {
+    font-weight: 600;
+    background: var(--ekl-surface-2);
+  }
+
+  & table tr:nth-child(2n) td {
+    background: var(--ekl-surface);
+  }
+
+  & :is(h1, h2, h3, h4, h5, h6) {
+    margin: 24px 0 16px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  & :is(h1, h2) {
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--ekl-border-strong);
+  }
+
+  & h1 {
+    font-size: 2em;
+  }
+
+  & h2 {
+    font-size: 1.5em;
+  }
+
+  & h3 {
+    font-size: 1.25em;
+  }
+
+  & h6 {
+    color: var(--ekl-muted);
+  }
+
+  & :is(p, blockquote, ul, ol, dl, pre, details) {
+    margin-top: 0;
+    margin-bottom: 16px;
+  }
+
+  & :is(ul, ol) {
+    padding-left: 2em;
+  }
+
+  & blockquote:not(.ekl-callout) {
+    padding: 0 1em;
+    color: var(--ekl-muted);
+    background: transparent;
+    border-left: 0.25em solid var(--ekl-border-strong);
+  }
+
+  & hr {
+    height: 0.25em;
+    margin: 24px 0;
+    background: var(--ekl-border-strong);
+    border: 0;
+  }
+
+  & :not(pre) > code {
+    padding: 0.2em 0.4em;
+    font-size: 85%;
+    border-radius: 6px;
+    background: var(--ekl-code-bg);
+  }
+
+  & pre {
+    padding: 16px;
+    overflow: auto;
+    line-height: 1.45;
+    border-radius: 6px;
+    background: var(--ekl-code-bg);
+  }
+
+  & pre code {
+    font-size: 85%;
+    background: transparent;
+  }
+
+  & .ekl-callout {
+    --c: var(--ekl-note);
+    padding: 0.5em 1em;
+    color: inherit;
+    border-left: 0.25em solid var(--c);
+  }
+
+  & .ekl-callout-title {
+    color: var(--c);
+  }
+}
+
+/* ---------- Shared by both looks: GitHub features from the markdown-it plugin ---------- */
+
+.vscode-body:is(:has(.ekl-style-github), :has(.ekl-style-website)) {
+  & .markdown-body > :first-child,
+  & .markdown-body > .ekl-config:first-child + * {
+    margin-top: 0;
+  }
+
+  & .ekl-callout-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0 0 0.25em;
+    font-weight: 600;
+  }
+
+  & .ekl-callout > :last-child {
+    margin-bottom: 0;
+  }
+
+  & .ekl-callout-tip {
+    --c: var(--ekl-tip);
+  }
+
+  & .ekl-callout-important {
+    --c: var(--ekl-important);
+  }
+
+  & .ekl-callout-warning {
+    --c: var(--ekl-warning);
+  }
+
+  & .ekl-callout-caution {
+    --c: var(--ekl-caution);
+  }
+
+  & .ekl-tasks {
+    list-style: none;
+    padding-left: 0.25em;
+  }
+
+  & .ekl-checkbox {
+    margin: 0 0.4em 0 0;
+    vertical-align: -0.1em;
+  }
+
+  & .footnote-backref {
+    text-decoration: none;
+  }
+}
+
+/* ---------- Website look (style: website) ---------- */
+
+.vscode-body:has(.ekl-style-website) {
+  --ekl-measure: 46rem; /* about 72 characters of body text */
+  --ekl-wide: 68rem; /* tables, code and images may extend to this */
+  --ekl-toc: 15rem;
+  --ekl-gutter: clamp(20px, 5vw, 64px);
+
+  padding: 0 var(--ekl-gutter);
+  font-size: 16px;
+  line-height: 1.7;
+  letter-spacing: -0.003em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern", "liga", "calt";
+
+  & ::selection {
+    background: color-mix(in srgb, var(--ekl-accent) 28%, transparent);
+  }
+
+  /* Layout: one centered reading column; wide content may break out of it, centered. */
+  & .markdown-body {
+    max-width: var(--ekl-wide);
+    margin: 0 auto;
+    padding: clamp(40px, 7vh, 88px) 0 120px;
+  }
+
+  & .markdown-body > * {
+    max-width: var(--ekl-measure);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Page title header */
+  & .markdown-body .ekl-eyebrow {
+    margin-bottom: 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ekl-accent);
+  }
+
+  & .markdown-body h1.ekl-title {
+    margin-top: 0;
+    margin-bottom: 1.125rem;
+    padding: 0;
+    border: 0;
+    font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.25rem);
+    font-weight: 750;
+    line-height: 1.08;
+    letter-spacing: -0.032em;
+  }
+
+  & .markdown-body .ekl-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.875rem;
+    margin-bottom: 3rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--ekl-border);
+    font-size: 0.875rem;
+    color: var(--ekl-muted);
+  }
+
+  & .markdown-body .ekl-meta span + span::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    margin-right: 0.875rem;
+    vertical-align: middle;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.7;
+  }
+
+  & .markdown-body .ekl-meta + :is(h2, h3, hr) {
+    margin-top: 0;
+  }
+
+  & .markdown-body .ekl-meta + hr {
+    display: none; /* the meta line already draws the divider */
+  }
+
+  /* Headings */
+  & .markdown-body :is(h1, h2, h3, h4, h5, h6) {
+    position: relative;
+    color: var(--ekl-fg);
+    scroll-margin-top: 2rem;
+    border: 0;
+    padding: 0;
+  }
+
+  & .markdown-body h1 {
+    margin: 3.5rem auto 1rem;
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  & .markdown-body h2 {
+    margin: 3.5rem auto 1rem;
+    font-size: 1.625rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  & .markdown-body h3 {
+    margin: 2.5rem auto 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 650;
+    line-height: 1.4;
+    letter-spacing: -0.012em;
+  }
+
+  & .markdown-body h4 {
+    margin: 2rem auto 0.5rem;
+    font-size: 1.0625rem;
+    font-weight: 650;
+    line-height: 1.5;
+  }
+
+  & .markdown-body :is(h5, h6) {
+    margin: 2rem auto 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ekl-muted);
+  }
+
+  & .markdown-body .ekl-anchor {
+    position: absolute;
+    left: -1.25em;
+    width: 1em;
+    text-align: center;
+    font-weight: 500;
+    color: var(--ekl-muted);
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  & .markdown-body :is(h2, h3, h4):hover .ekl-anchor,
+  & .markdown-body .ekl-anchor:focus-visible {
+    opacity: 1;
+  }
+
+  /* Text */
+  & .markdown-body :is(p, ul, ol, dl, blockquote, details) {
+    margin-top: 0;
+    margin-bottom: 1.25em;
+  }
+
+  & .markdown-body :is(strong, b) {
+    font-weight: 650;
+  }
+
+  & .markdown-body a {
+    color: var(--ekl-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in srgb, var(--ekl-accent) 40%, transparent);
+    transition: text-decoration-color 0.15s ease;
+  }
+
+  & .markdown-body a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  & .markdown-body a.ekl-anchor {
+    color: var(--ekl-muted);
+    text-decoration: none;
+  }
+
+  & .markdown-body :is(ul, ol) {
+    padding-left: 1.5em;
+  }
+
+  & .markdown-body li {
+    margin: 0.4em 0;
+    padding-left: 0.25em;
+  }
+
+  & .markdown-body li::marker {
+    color: var(--ekl-muted);
+  }
+
+  & .markdown-body ol > li::marker {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .markdown-body li > :is(ul, ol) {
+    margin: 0.4em 0 0;
+  }
+
+  & .markdown-body li > p {
+    margin-bottom: 0.5em;
+  }
+
+  & .markdown-body blockquote:not(.ekl-callout) {
+    padding: 0.125rem 0 0.125rem 1.25rem;
+    font-size: 1.0625rem;
+    color: color-mix(in srgb, var(--ekl-fg) 80%, transparent);
+    background: none;
+    border: 0;
+    border-left: 3px solid var(--ekl-accent);
+  }
+
+  & .markdown-body blockquote > :last-child {
+    margin-bottom: 0;
+  }
+
+  & .markdown-body hr {
+    height: 1px;
+    margin: 3.5rem auto;
+    border: 0;
+    background: var(--ekl-border);
+  }
+
+  & .markdown-body :not(pre) > code {
+    padding: 0.15em 0.4em;
+    font-family: var(--ekl-mono);
+    font-size: 0.85em;
+    color: var(--ekl-fg);
+    border: 1px solid var(--ekl-border);
+    border-radius: 6px;
+    background: var(--ekl-surface-2);
+  }
+
+  & .markdown-body pre {
+    padding: 1rem 1.25rem;
+    overflow: auto;
+    font-size: 0.8125rem;
+    line-height: 1.65;
+    border: 1px solid var(--ekl-border);
+    border-radius: var(--ekl-radius);
+    background: var(--ekl-code-bg);
+  }
+
+  & .markdown-body pre code {
+    font-family: var(--ekl-mono);
+    font-size: inherit;
+    background: none;
+  }
+
+  /* Tables (refined further by the table card in the content layer) */
+  & .markdown-body table {
+    border-collapse: collapse;
+    margin-bottom: 1.75em;
+  }
+
+  & .markdown-body :is(th, td) {
+    padding: 0.75rem 1rem;
+    vertical-align: top;
+    text-align: left;
+    border: 1px solid var(--ekl-border);
+  }
+}
+
+/* ---------- Website controls (created by the preview script) ---------- */
+
+.ekl-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 2px;
+  background: var(--ekl-accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+.ekl-toc {
+  position: fixed;
+  top: clamp(40px, 7vh, 88px);
+  right: clamp(24px, 3vw, 48px);
+  z-index: 20;
+  width: var(--ekl-toc);
+  max-height: calc(100vh - 2 * clamp(40px, 7vh, 88px));
   overflow: auto;
-  border-collapse: collapse;
-  border-spacing: 0;
-  margin: 0 0 16px;
-}
-
-.vscode-body table th,
-.vscode-body table td {
-  min-width: 3em;
-  padding: 6px 13px;
-  border: 1px solid var(--ekl-border);
-  vertical-align: top;
-  text-align: left; /* column alignment from the Markdown arrives as inline style and still wins */
-}
-
-.vscode-body table th {
-  font-weight: 600;
-  background: var(--ekl-header-bg);
-}
-
-.vscode-body table tr:nth-child(2n) td {
-  background: var(--ekl-stripe-bg);
-}
-
-.vscode-body table td > :last-child {
-  margin-bottom: 0;
-}
-
-/* ---- Headings ---- */
-
-.vscode-body h1,
-.vscode-body h2,
-.vscode-body h3,
-.vscode-body h4,
-.vscode-body h5,
-.vscode-body h6 {
-  margin: 24px 0 16px;
-  font-weight: 600;
-  line-height: 1.25;
-}
-
-.vscode-body h1 {
-  font-size: 2em;
-  padding-bottom: 0.3em;
-  border-bottom: 1px solid var(--ekl-border);
-}
-
-.vscode-body h2 {
-  font-size: 1.5em;
-  padding-bottom: 0.3em;
-  border-bottom: 1px solid var(--ekl-border);
-}
-
-.vscode-body h3 {
-  font-size: 1.25em;
-}
-
-.vscode-body h4 {
-  font-size: 1em;
-}
-
-.vscode-body h5 {
-  font-size: 0.875em;
-}
-
-.vscode-body h6 {
-  font-size: 0.85em;
-  color: var(--ekl-muted);
-}
-
-/* Content sits in .markdown-body; newer VS Code puts a hidden Mermaid config span first. */
-.vscode-body .markdown-body > :first-child,
-.vscode-body .markdown-body > [aria-hidden="true"]:first-child + * {
-  margin-top: 0;
-}
-
-/* ---- Text blocks ---- */
-
-.vscode-body p,
-.vscode-body blockquote,
-.vscode-body ul,
-.vscode-body ol,
-.vscode-body dl,
-.vscode-body pre,
-.vscode-body details {
-  margin-top: 0;
-  margin-bottom: 16px;
-}
-
-.vscode-body ul,
-.vscode-body ol {
-  padding-left: 2em;
-}
-
-.vscode-body li + li {
-  margin-top: 0.25em;
-}
-
-.vscode-body li > p {
-  margin-top: 16px;
-}
-
-.vscode-body blockquote {
-  padding: 0 1em;
-  color: var(--ekl-muted);
-  background: transparent;
-  border-left: 0.25em solid var(--ekl-border);
-}
-
-.vscode-body blockquote > :last-child {
-  margin-bottom: 0;
-}
-
-.vscode-body hr {
-  height: 0.25em;
-  padding: 0;
-  margin: 24px 0;
-  background: var(--ekl-border);
-  border: 0;
-}
-
-.vscode-body img {
-  max-width: 100%;
-}
-
-/* ---- Code ---- */
-
-.vscode-body :not(pre) > code {
-  padding: 0.2em 0.4em;
-  font-size: 85%;
-  border-radius: 6px;
-  background: var(--ekl-code-bg);
-}
-
-.vscode-body pre {
-  padding: 16px;
-  overflow: auto;
+  font-size: 0.8125rem;
   line-height: 1.45;
-  border-radius: 6px;
-  background: var(--ekl-code-bg);
+  scrollbar-width: thin;
 }
 
-.vscode-body pre code {
+.ekl-toc-title {
+  margin: 0 0 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ekl-muted);
+}
+
+:is(.ekl-toc, .ekl-popover) ol {
+  margin: 0;
   padding: 0;
-  font-size: 85%;
-  background: transparent;
+  list-style: none;
+  border-left: 1px solid var(--ekl-border);
 }
 
-.vscode-body kbd {
-  display: inline-block;
-  padding: 3px 5px;
-  font-size: 11px;
-  line-height: 10px;
-  vertical-align: middle;
+:is(.ekl-toc, .ekl-popover) li {
+  margin: 0;
+  padding: 0;
+}
+
+:is(.ekl-toc, .ekl-popover) a {
+  display: block;
+  margin-left: -1px;
+  padding: 0.25rem 0 0.25rem 0.875rem;
+  color: var(--ekl-muted);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+:is(.ekl-toc, .ekl-popover) .ekl-toc-h3 a {
+  padding-left: 1.75rem;
+}
+
+:is(.ekl-toc, .ekl-popover) a:hover {
+  color: var(--ekl-fg);
+}
+
+:is(.ekl-toc, .ekl-popover) a[aria-current="true"] {
+  font-weight: 600;
+  color: var(--ekl-accent);
+  border-left-color: var(--ekl-accent);
+}
+
+.ekl-fab {
+  position: fixed;
+  right: clamp(16px, 3vw, 32px);
+  bottom: clamp(16px, 3vw, 32px);
+  z-index: 30;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ekl-fab button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  padding: 0 0.875rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  color: var(--ekl-fg);
+  cursor: pointer;
   border: 1px solid var(--ekl-border);
-  border-bottom-width: 2px;
-  border-radius: 6px;
-  background: var(--ekl-code-bg);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ekl-bg) 82%, transparent);
+  backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: var(--ekl-shadow);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    border-color 0.15s ease;
+}
+
+.ekl-fab .ekl-top {
+  padding: 0;
+}
+
+.ekl-fab button:hover {
+  border-color: var(--ekl-border-strong);
+}
+
+.ekl-fab button[hidden] {
+  display: none;
+}
+
+.ekl-fab .ekl-hidden {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+:is(.ekl-fab button, .ekl-toc a, .ekl-popover a, .ekl-anchor):focus-visible {
+  outline: 2px solid var(--vscode-focusBorder, var(--ekl-accent));
+  outline-offset: 2px;
+}
+
+.ekl-popover {
+  position: fixed;
+  right: clamp(16px, 3vw, 32px);
+  bottom: calc(clamp(16px, 3vw, 32px) + 3.25rem);
+  z-index: 40;
+  width: min(20rem, calc(100vw - 32px));
+  max-height: 60vh;
+  overflow: auto;
+  padding: 1rem 1rem 1rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  border: 1px solid var(--ekl-border);
+  border-radius: var(--ekl-radius);
+  background: var(--vscode-editorWidget-background, var(--ekl-bg));
+  box-shadow: var(--ekl-shadow-lg);
+  animation: ekl-rise 0.18s ease-out;
+}
+
+.ekl-popover[hidden] {
+  display: none;
+}
+
+.ekl-popover .ekl-toc-title {
+  padding-left: 0.25rem;
+}
+
+/* The sidebar needs room: below this width it folds into the Contents button. */
+@media (min-width: 1200px) {
+  .vscode-body.ekl-has-toc:has(.ekl-style-website) {
+    padding-right: calc(var(--ekl-toc) + clamp(48px, 6vw, 96px));
+  }
+
+  .ekl-fab .ekl-contents,
+  .ekl-popover {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1199px) {
+  .ekl-toc {
+    display: none;
+  }
+}
+
+@keyframes ekl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ekl-progress,
+  .ekl-fab button,
+  .ekl-popover,
+  .ekl-anchor,
+  :is(.ekl-toc, .ekl-popover) a {
+    transition: none;
+    animation: none;
+  }
 }

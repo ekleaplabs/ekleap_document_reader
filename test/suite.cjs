@@ -1,6 +1,7 @@
 // End-to-end smoke test: opens real PDFs in the real webview and listens to what the viewer reports.
 const vscode = require("vscode");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const path = require("node:path");
 
 const fixture = (name) => vscode.Uri.file(path.join(__dirname, "fixtures", name));
@@ -78,13 +79,33 @@ exports.run = async function run() {
         fs.rmSync(target, { force: true });
       }
     },
-    "adds the GitHub-style stylesheet to the Markdown preview": async () => {
+    "styles the Markdown preview as a website by default": async () => {
       const ext = vscode.extensions.getExtension("ekleap-labs.document-reader");
-      const styles = ext.packageJSON.contributes["markdown.previewStyles"];
-      assert.deepEqual(styles, ["./dist/markdown-preview.css"]);
-      const css = require("node:fs").readFileSync(path.join(ext.extensionPath, styles[0]), "utf8");
-      assert.match(css, /\.vscode-body table/);
+      const { contributes } = ext.packageJSON;
+      assert.deepEqual(contributes["markdown.previewStyles"], ["./dist/markdown-preview.css"]);
+      assert.deepEqual(contributes["markdown.previewScripts"], ["./dist/markdown-preview.js"]);
+      for (const file of [...contributes["markdown.previewStyles"], ...contributes["markdown.previewScripts"]])
+        assert.ok(fs.statSync(path.join(ext.extensionPath, file)).size > 1000, file);
+
+      const source = fs.readFileSync(fixture("sample.md").fsPath, "utf8");
+      const html = await vscode.commands.executeCommand("markdown.api.render", source);
+      for (const part of ["ekl-style-website", "ekl-title", "ekl-meta", "ekl-callout-tip", "ekl-checkbox", "ekl-code", "ekl-table", "footnotes"])
+        assert.ok(html.includes(part), `render is missing ${part}`);
       await vscode.commands.executeCommand("markdown.showPreview", fixture("sample.md"));
+    },
+    "the github and off styles change the render": async () => {
+      const config = vscode.workspace.getConfiguration("ekleapLabs.markdownPreview");
+      const source = fs.readFileSync(fixture("sample.md").fsPath, "utf8");
+      try {
+        await config.update("style", "github", vscode.ConfigurationTarget.Global);
+        const github = await vscode.commands.executeCommand("markdown.api.render", source);
+        assert.ok(github.includes("ekl-style-github") && github.includes("ekl-callout") && !github.includes("ekl-meta"));
+        await config.update("style", "off", vscode.ConfigurationTarget.Global);
+        const off = await vscode.commands.executeCommand("markdown.api.render", source);
+        assert.ok(off.includes("ekl-style-off") && !off.includes("ekl-callout"));
+      } finally {
+        await config.update("style", undefined, vscode.ConfigurationTarget.Global);
+      }
     },
     "no Content-Security-Policy violations (nothing tried to reach the network)": async () => {
       assert.deepEqual(violations, []);

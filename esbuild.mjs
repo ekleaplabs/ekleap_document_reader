@@ -41,11 +41,13 @@ const contexts = await Promise.all([
     target: "node20",
     external: ["vscode"],
   }),
-  // Stylesheet layered onto VS Code's built-in Markdown preview.
+  // Stylesheet and script layered onto VS Code's built-in Markdown preview.
   esbuild.context({
     ...common,
-    entryPoints: ["media/markdown-preview.css"],
-    outfile: "dist/markdown-preview.css",
+    entryPoints: ["media/markdown-preview.css", "media/markdown-preview.ts"],
+    outdir: "dist",
+    platform: "browser",
+    format: "iife",
     target: "chrome128",
   }),
   // Webview. VS Code 1.95 ships Chromium 128.

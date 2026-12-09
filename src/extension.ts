@@ -1,5 +1,7 @@
 import * as vscode from "vscode";
+import type MarkdownIt from "markdown-it";
 import { isSafeExternalUrl } from "./links";
+import { extendMarkdownIt, type PreviewStyle } from "./markdown";
 
 export const VIEW_TYPE = "ekleapLabs.pdfReader";
 
@@ -169,7 +171,31 @@ export function activate(context: vscode.ExtensionContext) {
       supportsMultipleEditorsPerDocument: true,
     }),
   );
-  return { messages: provider.messages.event };
+  // Re-render open Markdown previews when the style setting changes.
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration("ekleapLabs.markdownPreview")) void vscode.commands.executeCommand("markdown.preview.refresh");
+    }),
+  );
+  return {
+    messages: provider.messages.event,
+    // Called by VS Code's Markdown extension (contributes "markdown.markdownItPlugins").
+    extendMarkdownIt: (md: MarkdownIt) =>
+      extendMarkdownIt(
+        md,
+        () => vscode.workspace.getConfiguration("ekleapLabs.markdownPreview").get<PreviewStyle>("style", "website"),
+        ({ currentDocument }) => breadcrumb(currentDocument),
+      ),
+  };
+}
+
+/** "docs / proposal" for docs/proposal/PROPOSAL.md; the folder name for files at the workspace root. */
+function breadcrumb(doc: unknown): string | undefined {
+  if (!(doc instanceof vscode.Uri)) return undefined;
+  const folder = vscode.workspace.getWorkspaceFolder(doc);
+  if (!folder) return undefined;
+  const dirs = vscode.workspace.asRelativePath(doc, false).split("/").slice(0, -1);
+  return (dirs.length ? dirs : [folder.name]).join(" / ");
 }
 
 export function deactivate() {}

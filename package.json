@@ -48,7 +48,31 @@
     ],
     "markdown.previewStyles": [
       "./dist/markdown-preview.css"
-    ]
+    ],
+    "markdown.markdownItPlugins": true,
+    "markdown.previewScripts": [
+      "./dist/markdown-preview.js"
+    ],
+    "configuration": {
+      "title": "ekleap labs Document Reader",
+      "properties": {
+        "ekleapLabs.markdownPreview.style": {
+          "type": "string",
+          "enum": [
+            "website",
+            "github",
+            "off"
+          ],
+          "default": "website",
+          "enumDescriptions": [
+            "Designed documentation-site layout: centered reading column, title header with reading stats, an On this page sidebar, code and table cards, callouts and a reading progress bar.",
+            "GitHub look: readable tables, GitHub-style typography, alerts, task lists and footnotes.",
+            "VS Code's default preview, unchanged."
+          ],
+          "markdownDescription": "How the Markdown preview (Cmd+Shift+V / Ctrl+Shift+V) looks."
+        }
+      }
+    }
   },
   "scripts": {
     "build": "node esbuild.mjs",
@@ -61,12 +85,17 @@
     "package": "node esbuild.mjs && vsce package --no-dependencies --allow-missing-repository"
   },
   "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
     "@types/node": "^22.20.7",
     "@types/vscode": "~1.95.0",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
+    "markdown-it": "^14.3.3",
     "pdfjs-dist": "~6.5.438",
     "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "markdown-it-footnote": "^4.0.0"
   }
 }
