@@ -4,7 +4,8 @@
   "description": "Fast, secure, offline PDF viewer. PDF scripts and network access are blocked.",
   "version": "0.1.0",
   "publisher": "ekleap-labs",
-  "license": "UNLICENSED",
+  "icon": "images/icon.png",
+  "license": "MIT",
   "private": true,
   "engines": {
     "vscode": "^1.95.0"

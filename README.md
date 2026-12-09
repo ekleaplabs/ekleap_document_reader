@@ -107,3 +107,8 @@ the documents in the project root go into the package (see `.vscodeignore`).
 
 Annotations, editing, form filling, printing, an outline sidebar, thumbnails and the browser
 version of VS Code (vscode.dev).
+
+## License
+
+MIT. See `LICENSE`. Bundled third-party components keep their own licenses, listed in
+`THIRD_PARTY_NOTICES.md`.

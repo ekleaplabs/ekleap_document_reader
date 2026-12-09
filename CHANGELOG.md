@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Extension icon
+- Released under the MIT license
+
 ## 0.1.0
 
 First release.
