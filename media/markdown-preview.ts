@@ -93,8 +93,9 @@ function enhance(body: HTMLElement) {
     link.setAttribute("aria-label", `Link to ${headingText(h)}`);
     h.prepend(link);
   }
-  for (const img of body.querySelectorAll<HTMLImageElement>("p > img:only-child[title]")) {
-    if (img.nextElementSibling?.classList.contains("ekl-caption")) continue;
+  for (const img of body.querySelectorAll<HTMLImageElement>("p > img:only-child")) {
+    img.parentElement!.classList.add("ekl-figure"); // the caption added below ends :only-child, so CSS keys on this
+    if (!img.title) continue;
     const caption = el("span", "ekl-caption");
     caption.textContent = img.title;
     img.after(caption);
@@ -223,7 +224,7 @@ document.addEventListener("click", (e) => {
   if (target.closest(".ekl-top")) return scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
   if (target.closest(".ekl-contents")) return setPopover(ui.popover.hidden !== false);
   if (!target.closest(".ekl-popover")) setPopover(false);
-  if (target instanceof HTMLImageElement && target.matches(".markdown-body p > img:only-child") && !target.closest("a")) zoom(target);
+  if (target instanceof HTMLImageElement && target.matches(".ekl-figure > img") && !target.closest("a")) zoom(target);
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && ui && !ui.popover.hidden) setPopover(false);

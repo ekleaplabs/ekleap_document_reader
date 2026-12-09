@@ -149,7 +149,7 @@ const answer: number = 42;
 
 Text with a footnote.[^1]
 
-![Diagram](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iMjQwIj48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjI0MCIgZmlsbD0iIzM4NmJkOSIvPjwvc3ZnPg== "A caption for the image")
+![Diagram](image.svg "A caption for the image")
 
 <details><summary>More details</summary>
 
@@ -159,6 +159,10 @@ Hidden content.
 
 [^1]: The footnote text.
 `,
+);
+writeFileSync(
+  join(dir, "image.svg"),
+  `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360"><rect width="960" height="360" fill="#386bd9"/><circle cx="480" cy="180" r="110" fill="#fff" opacity=".85"/></svg>`,
 );
 try {
   // Optional: needs macOS Swift + PDFKit. The password test is skipped without it.

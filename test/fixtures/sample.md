@@ -36,7 +36,7 @@ const answer: number = 42;
 
 Text with a footnote.[^1]
 
-![Diagram](data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NDAiIGhlaWdodD0iMjQwIj48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjI0MCIgZmlsbD0iIzM4NmJkOSIvPjwvc3ZnPg== "A caption for the image")
+![Diagram](image.svg "A caption for the image")
 
 <details><summary>More details</summary>
 
